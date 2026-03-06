@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Mart | Fresh groceries delivered</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2ea44f;
+            --primary-hover: #22863a;
+            --text-dark: #24292e;
+            --text-light: #586069;
+            --bg-light: #f6f8fa;
+            --white: #ffffff;
+            --border: #e1e4e8;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --transition: all 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            padding-bottom: 80px;
+        }
+
+        /* Header & Hero */
+        header {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://i.ibb.co/bR8R0BvV/IMG-0895.jpg') center/cover;
+            color: var(--white);
+            padding: 40px 20px;
+            text-align: center;
+        }
+        
+        header h1 { font-size: 2rem; margin-bottom: 8px; }
+        header p { font-size: 1rem; opacity: 0.9; margin-bottom: 12px; }
+        .contact-info { font-size: 0.85rem; opacity: 0.8; }
+
+        /* Categories */
+        .categories {
+            display: flex;
+            overflow-x: auto;
+            padding: 15px 20px;
+            gap: 10px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            scrollbar-width: none;
+        }
+        .categories::-webkit-scrollbar { display: none; }
+
+        .cat-btn {
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .cat-btn.active, .cat-btn:hover {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        /* Products Grid */
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+        
+        .product-card {
+            background: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+        .product-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+
+        .product-img { width: 100%; height: 160px; object-fit: cover; }
+        .product-info { padding: 12px; display: flex; flex-direction: column; flex-grow: 1; }
+        .product-name { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+        .product-desc { font-size: 0.75rem; color: var(--text-light); margin-bottom: 8px; flex-grow: 1; }
+        .product-price { font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+
+        .add-btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            width: 100%;
+        }
+        .add-btn:hover { background: var(--primary-hover); }
+
+        /* Floating Cart Icon */
+        .floating-cart {
+            position: fixed; bottom: 20px; right: 20px;
+            background: var(--text-dark); color: var(--white);
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: var(--shadow); cursor: pointer; z-index: 100;
+            transition: transform 0.2s;
+        }
+        .floating-cart:active { transform: scale(0.95); }
+        .cart-count {
+            position: absolute; top: 0; right: 0;
+            background: var(--primary); color: var(--white);
+            font-size: 0.75rem; font-weight: 700;
+            width: 22px; height: 22px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* WhatsApp Floating Button */
+        .floating-wa {
+            position: fixed; bottom: 90px; right: 20px;
+            background: #25D366; color: var(--white);
+            width: 50px; height: 50px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: var(--shadow); text-decoration: none; z-index: 99;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: none;
+            justify-content: center; align-items: flex-end;
+            z-index: 1000; opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+
+        .modal-content {
+            background: var(--white); width: 100%; max-width: 500px;
+            max-height: 85vh; border-radius: 16px 16px 0 0;
+            display: flex; flex-direction: column;
+            transform: translateY(100%); transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        
+        @media (min-width: 600px) {
+            .modal-overlay { align-items: center; }
+            .modal-content { border-radius: 12px; height: auto; }
+        }
+
+        .modal-header { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light); }
+        .modal-body { padding: 20px; overflow-y: auto; flex-grow: 1; }
+
+        /* Cart Items */
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding-bottom: 15px; margin-bottom: 15px; border-bottom: 1px solid var(--border); }
+        .cart-item-info { flex-grow: 1; }
+        .cart-item-title { font-weight: 600; font-size: 0.9rem; }
+        .cart-item-price { color: var(--text-light); font-size: 0.85rem; margin-top: 4px; }
+        .cart-controls { display: flex; align-items: center; gap: 10px; }
+        .qty-btn { background: var(--bg-light); border: 1px solid var(--border); width: 28px; height: 28px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .remove-btn { color: #d73a49; background: none; border: none; cursor: pointer; font-size: 0.8rem; margin-left: 10px; text-decoration: underline; }
+        .cart-footer { padding: 20px; border-top: 1px solid var(--border); background: var(--bg-light); }
+        .grand-total { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700; margin-bottom: 15px; }
+        .checkout-btn, .submit-btn { width: 100%; background: var(--primary); color: var(--white); border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; text-align: center; }
+
+        /* Form Styles */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; font-size: 0.9rem; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .empty-cart { text-align: center; padding: 30px 0; color: var(--text-light); }
+        
+        #successMessage { text-align: center; padding: 20px; display: none; }
+        #successMessage h3 { color: var(--primary); margin-bottom: 10px; }
+        #successMessage a { display: inline-block; margin-top: 15px; background: #25D366; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Local Mart</h1>
+        <p>Fresh groceries delivered to your door</p>
+        <div class="contact-info">📍 Dehradun, UK | 📞 +91 6398319030</div>
+    </header>
+
+    <div class="categories" id="categoryFilter">
+        <button class="cat-btn active" data-filter="All">All Items</button>
+        <button class="cat-btn" data-filter="Groceries">Groceries</button>
+        <button class="cat-btn" data-filter="Dairy">Dairy</button>
+        <button class="cat-btn" data-filter="Snacks">Snacks</button>
+    </div>
+
+    <div class="container">
+        <div class="product-grid" id="productGrid">
+            </div>
+    </div>
+
+    <a href="https://wa.me/916398319030" class="floating-wa" target="_blank" aria-label="Chat on WhatsApp">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.125-.339-.153-.842-.315-1.579-.933-1.047-.878-1.748-2.022-1.802-2.094-.053-.072-.428-.567-.428-1.082s.273-.769.37-.875c.092-.102.203-.127.271-.127.068 0 .135.002.193.004.062.003.146-.024.228.172.085.204.288.702.315.757.026.055.043.119.017.189-.026.072-.043.119-.085.18-.043.064-.094.136-.128.193-.043.055-.088.115-.038.201.049.086.219.362.467.585.321.288.595.38.681.423.086.043.136.034.187-.026.049-.06.213-.247.271-.332.06-.085.119-.072.196-.043.076.03 1.054.498 1.233.585.18.086.299.128.343.197.045.068.045.398-.099.803zm-3.392-12.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.031 22.083c-1.854 0-3.666-.484-5.253-1.402l-5.83 1.53 1.558-5.684c-1.006-1.636-1.537-3.535-1.537-5.485 0-5.65 4.597-10.246 10.246-10.246 5.651 0 10.247 4.596 10.247 10.246s-4.596 10.241-10.247 10.241z"/></svg>
+    </a>
+
+    <div class="floating-cart" id="cartIcon" onclick="openCart()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+        <span class="cart-count" id="cartBadge">0</span>
+    </div>
+
+    <div class="modal-overlay" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Your Cart</h2>
+                <button class="close-btn" onclick="closeCart()">&times;</button>
+            </div>
+            <div class="modal-body" id="cartBody"></div>
+            <div class="cart-footer">
+                <div class="grand-total">
+                    <span>Total:</span>
+                    <span id="cartTotal">₹0</span>
+                </div>
+                <button class="checkout-btn" onclick="openCheckout()" id="checkoutBtn">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="checkoutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Checkout</h2>
+                <button class="close-btn" onclick="closeCheckout()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="checkoutForm">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="custName" required placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" id="custPhone" required placeholder="10-digit mobile number">
+                    </div>
+                    <div class="form-group">
+                        <label>Delivery Address *</label>
+                        <textarea id="custAddress" required placeholder="Complete house address"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Special Instructions (Optional)</label>
+                        <textarea id="custNotes" placeholder="Any specific requests?"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" id="submitOrderBtn">Place Order</button>
+                </form>
+
+                <div id="successMessage">
+                    <h3>✅ Order Sent!</h3>
+                    <p>We have received your order details. We will contact you shortly to confirm.</p>
+                    <a href="https://wa.me/916398319030" target="_blank">Chat with us on WhatsApp</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, name: "Premium Atta (5kg)", price: 280, category: "Groceries", image: "https://i.ibb.co/yFr0P33p/image.jpg", desc: "Premium whole wheat flour" },
+            { id: 2, name: "Basmati Rice (1kg)", price: 150, category: "Groceries", image: "https://i.ibb.co/chKzpf73/image.jpg", desc: "Long grain aromatic rice" },
+            { id: 3, name: "Amul Butter (500g)", price: 280, category: "Dairy", image: "https://i.ibb.co/PG9tSjFw/image.jpg", desc: "Fresh salted butter" },
+            { id: 4, name: "Toor Dal (1kg)", price: 160, category: "Groceries", image: "https://i.ibb.co/yFr0P33p/image.jpg", desc: "Unpolished premium pulses" },
+            { id: 5, name: "Milk (1 Liter)", price: 65, category: "Dairy", image: "https://i.ibb.co/chKzpf73/image.jpg", desc: "Full cream fresh milk" },
+            { id: 6, name: "Potato Chips", price: 20, category: "Snacks", image: "https://i.ibb.co/PG9tSjFw/image.jpg", desc: "Classic salted chips" },
+            { id: 7, name: "Mixed Namkeen (400g)", price: 85, category: "Snacks", image: "https://i.ibb.co/yFr0P33p/image.jpg", desc: "Spicy traditional mix" },
+            { id: 8, name: "Paneer (200g)", price: 85, category: "Dairy", image: "https://i.ibb.co/chKzpf73/image.jpg", desc: "Soft malai paneer" }
+        ];
+
+        let cart = JSON.parse(localStorage.getItem('localMartCart')) || [];
+
+        const productGrid = document.getElementById('productGrid');
+        const categoryBtns = document.querySelectorAll('.cat-btn');
+        const cartBadge = document.getElementById('cartBadge');
+        const cartBody = document.getElementById('cartBody');
+        const cartTotal = document.getElementById('cartTotal');
+        const cartModal = document.getElementById('cartModal');
+        const checkoutModal = document.getElementById('checkoutModal');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const checkoutForm = document.getElementById('checkoutForm');
+
+        function renderProducts(filterCat = "All") {
+            productGrid.innerHTML = '';
+            const filtered = filterCat === "All" ? products : products.filter(p => p.category === filterCat);
+            
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${p.image}" alt="${p.name}" class="product-img" loading="lazy">
+                    <div class="product-info">
+                        <h3 class="product-name">${p.name}</h3>
+                        <p class="product-desc">${p.desc}</p>
+                        <div class="product-price">₹${p.price}</div>
+                        <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+                    </div>
+                `;
+                productGrid.appendChild(card);
+            });
+        }
+
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                categoryBtns.forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                renderProducts(e.target.dataset.filter);
+            });
+        });
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const existing = cart.find(item => item.id === id);
+            
+            if(existing) { existing.qty += 1; } 
+            else { cart.push({ ...product, qty: 1 }); }
+            
+            saveCart();
+            const cartIcon = document.getElementById('cartIcon');
+            cartIcon.style.transform = 'scale(1.2)';
+            setTimeout(() => cartIcon.style.transform = 'scale(1)', 200);
+        }
+
+        function updateQty(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if(!item) return;
+            item.qty += delta;
+            if(item.qty <= 0) cart = cart.filter(i => i.id !== id);
+            saveCart(); renderCart();
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(i => i.id !== id);
+            saveCart(); renderCart();
+        }
+
+        function saveCart() {
+            localStorage.setItem('localMartCart', JSON.stringify(cart));
+            updateCartBadge();
+        }
+
+        function updateCartBadge() {
+            cartBadge.innerText = cart.reduce((sum, item) => sum + item.qty, 0);
+        }
+
+        function openCart() { renderCart(); cartModal.classList.add('active'); }
+        function closeCart() { cartModal.classList.remove('active'); }
+
+        function renderCart() {
+            cartBody.innerHTML = '';
+            if(cart.length === 0) {
+                cartBody.innerHTML = '<div class="empty-cart">Your cart is empty.</div>';
+                checkoutBtn.style.display = 'none';
+                cartTotal.innerText = '₹0';
+                return;
+            }
+            checkoutBtn.style.display = 'block';
+            let total = 0;
+
+            cart.forEach(item => {
+                const subtotal = item.price * item.qty;
+                total += subtotal;
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <div class="cart-item-info">
+                        <div class="cart-item-title">${item.name}</div>
+                        <div class="cart-item-price">₹${item.price} x ${item.qty} = <b>₹${subtotal}</b></div>
+                    </div>
+                    <div class="cart-controls">
+                        <button class="qty-btn" onclick="updateQty(${item.id}, -1)">-</button>
+                        <span>${item.qty}</span>
+                        <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+                        <button class="remove-btn" onclick="removeFromCart(${item.id})">Drop</button>
+                    </div>
+                `;
+                cartBody.appendChild(div);
+            });
+            cartTotal.innerText = `₹${total}`;
+        }
+
+        function openCheckout() { closeCart(); checkoutModal.classList.add('active'); }
+        function closeCheckout() {
+            checkoutModal.classList.remove('active');
+            document.getElementById('checkoutForm').style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target === cartModal) closeCart();
+            if (event.target === checkoutModal) closeCheckout();
+        }
+
+        checkoutForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitOrderBtn');
+            btn.innerText = 'Sending Order...';
+            btn.disabled = true;
+
+            let orderText = "🛒 NEW ORDER DETAILS\n====================\n\n";
+            let grandTotal = 0;
+            cart.forEach(item => {
+                let sub = item.price * item.qty;
+                grandTotal += sub;
+                orderText += `- ${item.name} (Qty: ${item.qty}) = ₹${sub}\n`;
+            });
+            
+            orderText += `\nGRAND TOTAL: ₹${grandTotal}\n\n`;
+            orderText += "👤 CUSTOMER DETAILS\n====================\n";
+            orderText += `Name: ${document.getElementById('custName').value}\n`;
+            orderText += `Phone: ${document.getElementById('custPhone').value}\n`;
+            orderText += `Address: ${document.getElementById('custAddress').value}\n`;
+            orderText += `Notes: ${document.getElementById('custNotes').value || 'None'}\n`;
+
+            // === IMPORTANT: REPLACE 'YOUR_FORM_ID' BELOW ===
+            const formspreeEndpoint = "https://formspree.io/f/YOUR_FORM_ID"; 
+            
+            fetch(formspreeEndpoint, {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                body: JSON.stringify({ "Subject": "New Order from Local Mart", "Order_Summary": orderText })
+            })
+            .then(response => {
+                if(response.ok) {
+                    checkoutForm.reset();
+                    checkoutForm.style.display = 'none';
+                    document.getElementById('successMessage').style.display = 'block';
+                    cart = [];
+                    saveCart();
+                } else {
+                    alert("Oops! There was a problem sending your order. Please check your internet connection.");
+                }
+            })
+            .catch(error => { alert("Oops! There was a problem. Try contacting us directly on WhatsApp."); })
+            .finally(() => { btn.innerText = 'Place Order'; btn.disabled = false; });
+        });
+
+        renderProducts();
+        updateCartBadge();
+    </script>
+</body>
+</html>
